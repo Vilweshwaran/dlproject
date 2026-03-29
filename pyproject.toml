@@ -9,5 +9,6 @@ dependencies = [
     "matplotlib>=3.10.8",
     "numpy>=2.4.4",
     "pyqt6>=6.10.2",
+    "python-docx>=1.2.0",
     "tensorflow>=2.21.0",
 ]
