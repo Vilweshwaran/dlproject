@@ -8,5 +8,6 @@ dependencies = [
     "keras>=3.13.2",
     "matplotlib>=3.10.8",
     "numpy>=2.4.4",
+    "pyqt6>=6.10.2",
     "tensorflow>=2.21.0",
 ]
