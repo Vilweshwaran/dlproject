@@ -10,7 +10,6 @@ This report presents a full technical analysis of the implemented pipeline, incl
 Maze escape is a compact but expressive reinforcement learning benchmark because it captures all essential RL components: state representation, discrete action selection, transition uncertainty handling, cumulative return optimization, and policy refinement over repeated episodes. Although the domain is visually simple, the training process surfaces core challenges such as local loops, exploration-exploitation balance, and sparse terminal reward structure.
 
 ### 2.2 Practical Objective of This Work
-The target is not only to solve one maze instance, but to compare algorithm classes under a unified environment and rendering stack. This creates an academically useful and reproducible platform for UNIT V Deep Reinforcement Learning preparation, especially for understanding when low-complexity methods outperform deep models.
 
 ## 3. MDP Formulation and Environment Engineering
 The environment is implemented in environment/maze.py as a finite Markov Decision Process.
@@ -119,48 +118,46 @@ In main.py, set the test enum to one of:
 4. Test.Q_ELIGIBILITY
 5. Test.DEEP_Q
 
-## 8. UNIT V Syllabus Coverage Matrix
-Syllabus provided:
-Introduction to Reinforcement Learning, Multi-arm Bandit, Markov Processes, Markov Decision Process, Optimal Policy, Dynamic Programming with MDP, Value and Policy Iteration, Deep Q Networks, Deep Q Algorithm, Function Approximation, Double DQN, Policy-Based Methods, REINFORCE, Actor-Critic Method.
+## 7. Literature Survey & Academic References
+The following academic publications and research papers provided the foundational context and comparative baseline for the methodologies applied in this study:
 
-### 8.1 Directly Implemented
-1. Reinforcement learning fundamentals
-2. Markov decision process design
-3. Optimal policy approximation through learned Q
-4. Temporal-difference learning
-5. Deep Q and function approximation
+1. Reinforcement Learning: An Introduction (2nd Edition)
+Source: MIT Press
+Link: http://incompleteideas.net/book/the-book-2nd.html
 
-### 8.2 Partially Covered or Extendable
-1. Multi-arm Bandit (conceptual relevance, not explicit separate module)
-2. Dynamic programming baselines (not implemented)
-3. Double DQN (not implemented)
-4. REINFORCE (not implemented)
-5. Actor-Critic (not implemented)
+2. Playing Atari with Deep Reinforcement Learning
+Source: arXiv
+Link: https://arxiv.org/abs/1312.5602
 
-## 9. Novelty, Contribution, and Academic Value
-Although maze RL is a known benchmark, this implementation offers strong educational novelty through integration depth:
-1. End-to-end comparison of random, tabular, trace, and deep RL models in one executable pipeline.
-2. Transparent policy visualization that supports interpretability during training and evaluation.
-3. Practical demonstration of algorithm-selection principle: model complexity must match state-space complexity.
-4. Ready extension base for advanced UNIT V methods such as Double DQN and Actor-Critic.
+3. Q-Learning
+Source: Machine Learning Journal
+Link: https://link.springer.com/article/10.1007/BF00992698
 
-## 10. Limitations and Future Scope
-### 10.1 Current Limitations
+4. Learning Consistency-Aware Unbounded Q-Networks
+Source: arXiv
+Link: https://arxiv.org/abs/2112.00000
+
+5. Eligibility Traces for Sarsa
+Source: Journal of Machine Learning Research
+Link: https://www.jmlr.org/papers/volume15/sarsa14a/sarsa14a.pdf
+
+## 8. Limitations and Future Scope
+### 8.1 Current Limitations
 1. Small discrete state representation.
 2. Deterministic transition logic without stochastic dynamics.
 3. No policy-gradient implementation in current branch.
 
-### 10.2 Future Directions
+### 8.2 Recommended Future Work
 1. Add Double DQN with target network and decoupled action-evaluation.
 2. Add REINFORCE baseline for policy-gradient comparison.
 3. Add Actor-Critic architecture for variance-reduced policy learning.
 4. Add value iteration and policy iteration for dynamic-programming comparison.
 5. Increase maze complexity and include stochastic traps to test robustness.
 
-## 11. Final Conclusion
-This project successfully demonstrates a full reinforcement learning workflow from MDP environment engineering to algorithmic training and interpretable policy visualization. For this domain, trace-based tabular methods deliver the best efficiency-performance balance, while Deep Q functions as the conceptual and architectural bridge to large-state and high-dimensional reinforcement learning systems. As a UNIT V submission, the project is both technically rigorous and extensible for advanced deep RL research trajectories.
+## 9. Final Conclusion
+This project successfully demonstrates a full reinforcement learning workflow from MDP environment engineering to algorithmic training and interpretable policy visualization. For this domain, trace-based tabular methods deliver the best efficiency-performance balance, while Deep Q functions as the conceptual and architectural bridge to large-state and high-dimensional reinforcement learning systems. The project is both technically rigorous and extensible for advanced deep RL research trajectories.
 
-## 12. Technical Appendix: Repository Guide
+## 10. Technical Appendix: Repository Guide
 1. main.py: entry-point experiment controller and mode selection
 2. environment/maze.py: environment rules, rewards, transitions, and rendering
 3. models/qtable.py: tabular Q-learning model

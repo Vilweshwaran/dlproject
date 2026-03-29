@@ -91,42 +91,8 @@ Win rate and cumulative reward are plotted over episodes.
 
 In our run, Sarsa with eligibility trace converged quickly and produced clean directional policy flow toward the exit.
 
-## 7. Syllabus Mapping (UNIT V) (1 minute)
-This project directly covers:
-- Reinforcement learning foundations
-- Markov process and MDP reasoning
-- Optimal policy approximation
-- TD learning
-- Deep Q and function approximation
-
-Topics not fully implemented but naturally extendable from this code:
-- Double DQN
-- REINFORCE
-- Actor-Critic
-- Dynamic programming baselines like value iteration
-
-## 8. Novelty and Contribution (1 minute)
-What is novel in our work?
-
-1. Single codebase comparison of random, tabular, trace, and deep models.
-2. Real-time visual explainability of learned policy.
-3. Practical demonstration that deep models are not always best for small environments.
-4. Ready extension point for advanced UNIT V methods.
-
-## 9. Limitations and Future Work (45 to 60 seconds)
-Limitations:
-- small discrete maze
-- simple state representation
-- no stochastic transitions
-
-Future work:
-- implement Double DQN with target network
-- add policy gradient methods like REINFORCE
-- add Actor-Critic architecture
-- benchmark on larger dynamic mazes
-
-## 10. Closing (30 seconds)
-To conclude, this project gives a full end-to-end reinforcement learning workflow, from MDP design to algorithmic training to interpretable visuals.
-It is a strong academic and practical base for deep reinforcement learning topics in UNIT V.
 
 Thank you.
+
+## 7. Limitations and Conclusion (1 minute) 
+While our environment state space is small, this project effectively demonstrates a complete end-to-end RL pipeline, moving from random logic to precise temporal-difference learning, and eventually scaling to replay-based deep neural networks. Thank you for your time.
