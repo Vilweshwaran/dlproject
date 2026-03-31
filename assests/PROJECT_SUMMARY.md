@@ -65,7 +65,7 @@ From start to finish, the project runs in this sequence:
 - `pyproject.toml`
   - Dependency and Python version management (`>=3.12`).
 
-## 4) Environment and Reward Design
+## 4) Environment, Reward Design, and Exact Termination Conditions
 
 The environment uses shaped rewards to drive efficient behavior:
 
@@ -77,47 +77,105 @@ The environment uses shaped rewards to drive efficient behavior:
 Episodes terminate by:
 
 - `WIN` when exit is reached
-- `LOSE` when cumulative reward drops below a minimum threshold (prevents endless wandering)
+- `LOSE` when cumulative reward drops below the exact threshold
+
+Exact game-over threshold used in code:
+
+$$
+  \mathrm{minimum\_reward} = -0.5 \times (\mathrm{maze\_size})
+$$
+
+and the environment returns `LOSE` when:
+
+$$
+  \mathrm{total\_reward} < \mathrm{minimum\_reward}
+$$
+
+For the default `8 x 8` maze in `main.py`, `maze.size = 64`, so:
+
+$$
+  \mathrm{minimum\_reward} = -32.0
+$$
+
+That means an episode terminates as `LOSE` as soon as cumulative reward becomes `< -32.0`.
 
 This reward shaping strongly biases the agent toward short, valid, low-repetition paths.
 
-## 5) Approaches Used (Short Intro for Each)
+## 5) Theoretical and Conceptual View of the Five Learning Approaches
 
-### 5.1 RandomModel
+`RandomModel` is a non-learning baseline. The five actual learning approaches are below.
 
-Pure random action selection. It does not learn and is used as a weak baseline.
+### 5.1 QTableModel (Q-learning, off-policy TD control)
 
-### 5.2 QTableModel (Q-learning)
+- Core idea:
+  Learn the optimal action-value function $Q^*(s,a)$ directly using bootstrapping.
+- Update target:
 
-- Learns a dictionary table for `(state, action) -> Q value`.
-- Off-policy update uses the greedy estimate of next state (`max_a' Q(s', a')`).
-- Epsilon-greedy exploration balances trial moves and exploitation.
+$$
+Q(s_t,a_t) \leftarrow Q(s_t,a_t) + \alpha\left[r_{t+1} + \gamma\max_a Q(s_{t+1},a) - Q(s_t,a_t)\right]
+$$
 
-### 5.3 SarsaTableModel (SARSA)
+- Why it matters conceptually:
+  It is off-policy, so learning is driven by a greedy target even when behavior is exploratory (epsilon-greedy). This often pushes faster improvement but can be more optimistic in noisy settings.
 
-- Also tabular, but on-policy.
-- Update uses the action that policy actually selects next (`Q(s', a_next)`).
-- Typically more conservative than pure Q-learning.
+### 5.2 SarsaTableModel (SARSA, on-policy TD control)
 
-### 5.4 QTableTraceModel (Q-learning + eligibility trace)
+- Core idea:
+  Learn the value of the policy currently being executed.
+- Update target:
 
-- Extends Q-learning by updating not just current pair, but recent state-action history.
-- Trace decays each step, so recent decisions receive stronger credit/blame.
-- Speeds up learning by propagating temporal-difference signal backward.
+$$
+Q(s_t,a_t) \leftarrow Q(s_t,a_t) + \alpha\left[r_{t+1} + \gamma Q(s_{t+1},a_{t+1}) - Q(s_t,a_t)\right]
+$$
 
-### 5.5 SarsaTableTraceModel (SARSA + eligibility trace)
+- Why it matters conceptually:
+  Because it updates toward the action actually taken next, SARSA internalizes exploration risk and usually learns safer, more conservative behavior in constrained environments.
 
-- On-policy version of trace-based learning.
-- Usually converges quickly and stably in this maze setup.
+### 5.3 QTableTraceModel (Q-learning + eligibility traces)
 
-### 5.6 QReplayNetworkModel (Deep Q with Replay)
+- Core idea:
+  Replace one-step credit assignment with multi-step temporal credit via eligibility traces.
+- Trace dynamics in conceptual form:
 
-- Replaces table with neural approximation.
-- Stores transitions in replay memory and trains on sampled batches.
-- Supports saving/loading model architecture and weights.
-- More expensive computationally; useful as a deep RL demonstration.
+$$
+e_t(s,a) = \gamma\lambda e_{t-1}(s,a) + \mathbf{1}[s=s_t, a=a_t]
+$$
+
+and updates are distributed across recently visited pairs using the TD error $\delta_t$.
+
+- Why it matters conceptually:
+  Traces bridge Monte Carlo-style long-horizon credit and one-step TD updates. In practice, this propagates reward information backward faster and usually reduces episodes to convergence.
+
+### 5.4 SarsaTableTraceModel (SARSA + eligibility traces)
+
+- Core idea:
+  Combine on-policy SARSA targets with trace-based multi-step credit assignment.
+- Conceptual effect:
+  It keeps SARSA's risk-aware behavior while accelerating learning through decayed memory of recent state-action history.
+- Why it often performs well here:
+  Maze navigation rewards consistent path-building, and on-policy traces tend to produce stable and quickly improving policies under epsilon-greedy exploration.
+
+### 5.5 QReplayNetworkModel (Deep Q with Experience Replay)
+
+- Core idea:
+  Approximate $Q(s,a)$ with a neural network instead of a table, then train it on replayed transitions.
+- Conceptual role of replay memory:
+  Random mini-batch replay breaks short-range correlation in sequential samples, improving stability and sample reuse.
+- Why this is useful conceptually:
+  It is the path from tabular RL to scalable function approximation, where state spaces are too large for explicit tables.
+- Why it is slower in this project:
+  For small discrete mazes, network training overhead dominates and tabular methods are usually more efficient.
 
 ## 6) Visualization: What the Output Plots Mean
+
+### 6.0 Important distinction
+
+In this project, there are two levels of termination:
+
+- Environment episode termination (`WIN` or `LOSE`), based on exit reachability or the exact reward threshold above.
+- Training-loop termination, which is model-level and happens when one of these exact conditions is met:
+  - `episode == episodes` (maximum episode budget reached), or
+  - if `stop_at_convergence=True`: every `check_convergence_every` episodes (default `5`), run `check_win_all`; if model wins from all empty start cells, stop early.
 
 ### 6.1 Maze Trajectory View
 
@@ -192,7 +250,7 @@ All trainable models share this pattern:
 6. Optionally render Q policy map during training.
 7. Periodically run `check_win_all` to measure convergence across all starts.
 8. Decay exploration rate over time.
-9. Stop at convergence or max episode budget.
+9. Stop exactly when convergence condition or episode-budget condition is met.
 
 This gives both learning history and convergence diagnostics.
 
