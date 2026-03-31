@@ -5,7 +5,7 @@ Train and compare RL agents that learn to reach the maze exit.
 ## Quick Start (Recommended)
 
 ```bash
-git clone https://github.com/RO-HIT17/RL.git
+git clone https://github.com/RO-HIT17/Reinforcement_Learning_Maze.git
 cd RL
 chmod +x scripts/setup_and_run.sh
 ./scripts/setup_and_run.sh
